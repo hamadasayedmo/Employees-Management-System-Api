@@ -36,8 +36,6 @@ namespace API_Implemantion.Controllers
         public async Task<ActionResult> GetEmployeeById(int id)
         {
             var employee = await _employeeService.GetEmployeeByIdAsync(id);
-            if (employee == null)
-                return NotFound();
             return Ok(employee);
         }
 
@@ -46,11 +44,8 @@ namespace API_Implemantion.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult> AddEmployee(Employee employee)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
-            var createdEmployee = await _employeeService.AddEmployeeAsync(employee);
-            return CreatedAtAction(nameof(GetEmployeeById), new { id = createdEmployee.Id }, createdEmployee);
+            var created = await _employeeService.AddEmployeeAsync(employee);
+            return CreatedAtAction(nameof(GetEmployeeById), new { id = created.Id }, created);
         }
 
 
@@ -58,17 +53,9 @@ namespace API_Implemantion.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult> UpdateEmployee(int id, Employee employee)
         {
-            if (id != employee.Id)
-                return BadRequest("Employee ID mismatch");
-
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
-            var updatedEmployee = await _employeeService.UpdateEmployeeAsync(employee);
-            if (updatedEmployee == null)
-                return NotFound();
-
-            return Ok(updatedEmployee);
+            employee.Id = id;
+            var updated = await _employeeService.UpdateEmployeeAsync(employee);
+            return Ok(updated);
         }
 
 
@@ -76,10 +63,7 @@ namespace API_Implemantion.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult> DeleteEmployee(int id)
         {
-            var deleted = await _employeeService.DeleteEmployeeAsync(id);
-            if (!deleted)
-                return NotFound();
-
+            await _employeeService.DeleteEmployeeAsync(id);
             return NoContent();
         }
     }

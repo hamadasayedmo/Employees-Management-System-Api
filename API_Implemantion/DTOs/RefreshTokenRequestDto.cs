@@ -1,8 +1,13 @@
-﻿namespace API_Implemantion.DTOs
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace API_Implemantion.DTOs
 {
     public class RefreshTokenRequestDto
     {
-        public string Token { get; set; }
-        public string RefreshToken { get; set; }
+        [Required(ErrorMessage = "Token is required")]
+        public string Token { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Refresh token is required")]
+        public string RefreshToken { get; set; } = string.Empty;
     }
 }

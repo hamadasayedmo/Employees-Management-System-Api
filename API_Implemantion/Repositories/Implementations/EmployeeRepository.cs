@@ -13,20 +13,27 @@ namespace API_Implemantion.Repositories.Implementations
             _context = context;
         }
 
+
         public async Task<IEnumerable<Employee>> GetAllEmployeesAsync()
         {
             return await _context.Employees.ToListAsync();
         }
+
 
         public async Task<Employee?> GetEmployeeByIdAsync(int id)
         {
             return await _context.Employees.FindAsync(id);
         }
 
-        public async Task<Employee> AddEmployeeAsync(Employee employee)
+
+        public async Task<Employee?> AddEmployeeAsync(Employee employee) 
         {
-            _context.Employees.Add(employee);
-            await _context.SaveChangesAsync();
+            await _context.Employees.AddAsync(employee);
+            var result = await _context.SaveChangesAsync();
+
+            if (result == 0)
+                return null;
+
             return employee;
         }
 
@@ -40,21 +47,24 @@ namespace API_Implemantion.Repositories.Implementations
             existing.BirthDate = employee.BirthDate;
             existing.Salary = employee.Salary;
 
-            await _context.SaveChangesAsync();
+            var result = await _context.SaveChangesAsync();
+            
+            if (result == 0)
+                return null;
+
             return existing;
         }
+
 
         public async Task<bool> DeleteEmployeeAsync(int id)
         {
             var employee = await _context.Employees.FindAsync(id);
             if (employee == null)
-            {
                 return false;
-            }
+
             _context.Employees.Remove(employee);
             await _context.SaveChangesAsync();
             return true;
         }
-
     }
 }

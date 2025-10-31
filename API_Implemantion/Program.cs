@@ -13,6 +13,7 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
 #region Database Configuration
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -83,7 +84,7 @@ builder.Services.AddSwaggerGen(c =>
         Description = "Enter JWT token like this: Bearer {your token here}",
         Name = "Authorization",
         In = ParameterLocation.Header,
-        Type = SecuritySchemeType.ApiKey,
+        Type = SecuritySchemeType.Http,
         Scheme = "Bearer"
     });
 
@@ -112,6 +113,7 @@ builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
 
+
 #region Seed Default Admin
 using (var scope = app.Services.CreateScope())
 {
@@ -134,7 +136,9 @@ app.MapGet("/", context =>
     return Task.CompletedTask;
 });
 
-app.UseHttpsRedirection();   
+app.UseHttpsRedirection();
+app.UseRouting();
+app.UseMiddleware<API_Implemantion.Middlewares.GlobalExceptionMiddleware>();
 app.UseAuthentication();     
 app.UseAuthorization();     
 app.MapControllers();        
